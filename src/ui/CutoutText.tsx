@@ -2,7 +2,7 @@ import React from 'react';
 import { useTheme } from '../theme/useTheme';
 
 /*
-  Fanzine cut-out lettering for the Persona theme (THEME_PERSONA.md "Tipografi"): each
+  Fanzine cut-out lettering for the Persona theme (THEME_PERSONA.md "Typography"): each
   letter is rotated and scaled by a small, DETERMINISTIC amount derived from its index,
   so the same title always looks the same and never jitters on re-render. Under the
   standard theme this renders the plain text, unchanged.

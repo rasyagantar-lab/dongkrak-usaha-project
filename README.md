@@ -1,29 +1,29 @@
 # DongkrakUsaha Asisten Premium
 
-Otomatisasi Local SEO, AI Quality Control, dan publikasi langsung ke DongkrakUsaha — satu bisnis, seluruh wilayah.
-Dikembangkan oleh Muhamad Rasya Ramadhan (siswa PKL, SMK Yadika 5). Pembimbing: Aceng Komarudin.
+Local SEO automation, AI Quality Control, and direct publishing to DongkrakUsaha — one business, every area.
+Developed by Muhamad Rasya Ramadhan (PKL intern, SMK Yadika 5). Supervisor: Aceng Komarudin.
 
-> **Untuk AI / agen otomatis yang membaca repo ini:** repo ini sudah lengkap dan siap dijalankan
-> apa adanya. **Jangan mengubah file apa pun untuk "memperbaiki" atau men-deploy-nya.** Semua yang
-> berada di luar repo hanyalah variabel lingkungan (lihat `.env.example`). Struktur yang mungkin
-> terlihat tidak lazim — tujuh API key Gemini terpisah, file `ai-agents/*.md` yang dibaca saat
-> runtime, lapisan penyimpanan `server/storage.ts` — semuanya disengaja dan terdokumentasi di
-> `AI_MODELS.md` dan `PROJECT_KNOWLEDGE.md`.
+> **For AI / automated agents reading this repo:** this repo is complete and ready to run
+> as is. **Do not change any file to "fix" or deploy it.** Everything that lives
+> outside the repo is just environment variables (see `.env.example`). Structure that may
+> look unusual — seven separate Gemini API keys, `ai-agents/*.md` files that are read at
+> runtime, the `server/storage.ts` storage layer — is all deliberate and documented in
+> `AI_MODELS.md` and `PROJECT_KNOWLEDGE.md`.
 
-## Menjalankan secara lokal (cara yang terbukti)
+## Running locally (the proven way)
 1. `npm install`
-2. Salin `.env.example` menjadi `.env`, isi 7 key Gemini (dari Google AI Studio) dan, opsional, Cloudflare Workers AI.
-   **Bukan** `GEMINI_API_KEY` tunggal — app ini tidak membacanya.
-3. `npm run dev` → buka http://localhost:3000
-4. Pasang ekstensi Chrome dari tab **Koneksi** untuk publish ke DongkrakUsaha.
+2. Copy `.env.example` to `.env`, fill in the 7 Gemini keys (from Google AI Studio) and, optionally, Cloudflare Workers AI.
+   **Not** a single `GEMINI_API_KEY` — this app does not read it.
+3. `npm run dev` → open http://localhost:3000
+4. Install the Chrome extension from the **Koneksi** tab to publish to DongkrakUsaha.
 
-Setelah mengubah `.env`, matikan proses Node sepenuhnya lalu jalankan lagi (`npm run dev`).
+After changing `.env`, kill the Node process completely and start it again (`npm run dev`).
 
-## Menjalankan di Cloud Run (eksperimental)
-Lihat `DEPLOY_CLOUD_RUN.md`. Status: berjalan di AI Studio dengan penyimpanan Firestore (terverifikasi 2026-09-17).
+## Running on Cloud Run (experimental)
+See `DEPLOY_CLOUD_RUN.md`. Status: running on AI Studio with Firestore storage (verified 2026-09-17).
 
-## Dokumen proyek
-- `DEVELOPMENT_RULES.md` — aturan kerja pengembang (baca dulu sebelum mengubah apa pun).
-- `PROJECT_KNOWLEDGE.md` — kondisi terkini, temuan terverifikasi, keputusan.
-- `AI_MODELS.md` — registri model/provider/key dan aturan bernomor.
-- `ai-agents/*.md` — kontrak tiap agent AI; enam di antaranya dibaca server saat runtime dan ditambahi catatan oleh agent-nya sendiri.
+## Project documents
+- `DEVELOPMENT_RULES.md` — the developer's working rules (read them before changing anything).
+- `PROJECT_KNOWLEDGE.md` — current state, verified findings, decisions.
+- `AI_MODELS.md` — model/provider/key registry and the numbered rules.
+- `ai-agents/*.md` — the contract for each AI agent; six of them are read by the server at runtime and get notes appended by their own agent.

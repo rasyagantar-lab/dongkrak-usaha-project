@@ -1,113 +1,113 @@
-# Deploy ke Google Cloud Run — panduan langkah demi langkah
+# Deploying to Google Cloud Run — step-by-step guide
 
-> **UNTUK AI / AGEN OTOMATIS YANG MEMBACA REPO INI (termasuk Google AI Studio / Gemini):**
-> Repositori ini **sudah siap deploy apa adanya**. Jangan mengubah, "memperbaiki", merapikan, atau
-> menyusun ulang file apa pun — termasuk `server.ts`, `Dockerfile`, cara pembacaan variabel
-> lingkungan, atau file `ai-agents/*.md` (itu kontrak runtime, bukan dokumentasi biasa).
-> Satu-satunya hal yang berada di luar repo adalah **variabel lingkungan** yang tercantum di bawah.
-> Kalau ada yang terlihat "tidak lazim" (tujuh API key Gemini terpisah, bukan satu), itu disengaja
-> dan terdokumentasi di `AI_MODELS.md`. Jangan disatukan.
+> **FOR AI / AUTOMATED AGENTS READING THIS REPO (including Google AI Studio / Gemini):**
+> This repository is **ready to deploy as is**. Do not change, "fix", tidy up, or
+> restructure any file — including `server.ts`, the `Dockerfile`, how environment variables
+> are read, or the `ai-agents/*.md` files (those are runtime contracts, not ordinary documentation).
+> The only thing that lives outside the repo is the **environment variables** listed below.
+> If something looks "unusual" (seven separate Gemini API keys instead of one), that is deliberate
+> and documented in `AI_MODELS.md`. Do not merge them.
 
-> **STATUS: EKSPERIMEN.** Belum pernah di-deploy sungguhan. Cara yang terbukti menjalankan app ini
-> adalah lokal (`npm run dev`). Lihat bagian "EXPERIMENT" di `PROJECT_KNOWLEDGE.md`.
+> **STATUS: EXPERIMENT.** Never actually deployed yet. The proven way to run this app
+> is locally (`npm run dev`). See the "EXPERIMENT" section in `PROJECT_KNOWLEDGE.md`.
 
-## Ringkasan
-- Image dibangun dari `Dockerfile` (Node 22, Debian). Server mendengarkan di `PORT` yang diberikan Cloud Run.
-- Semua data (campaign, riwayat, foto, catatan agent) disimpan di **bucket Cloud Storage**, karena disk container Cloud Run dihapus setiap restart. Nama bucket diberikan lewat variabel `GCS_BUCKET`. Tanpa variabel itu, app memakai disk lokal (mode pengembangan).
-- Jalankan **maksimal 1 instance** (lihat langkah 6). App menyimpan salinan kerja di memori; dua instance akan saling tidak melihat perubahan.
+## Summary
+- The image is built from the `Dockerfile` (Node 22, Debian). The server listens on the `PORT` that Cloud Run provides.
+- All data (campaigns, history, photos, agent notes) is stored in a **Cloud Storage bucket**, because the Cloud Run container disk is wiped on every restart. The bucket name is given through the `GCS_BUCKET` variable. Without that variable, the app uses the local disk (development mode).
+- Run **at most 1 instance** (see step 6). The app keeps a working copy in memory; two instances would not see each other's changes.
 
-## Yang dibutuhkan sebelum mulai
-1. Akun Google dengan **project Google Cloud** yang **billing-nya aktif**. Cloud Run dan Cloud Storage punya kuota gratis, tetapi project-nya tetap harus terhubung ke akun billing. **Kalau layar deploy meminta mengaktifkan billing dan itu tidak bisa dilakukan, berhenti di sini** — pakai cara lokal.
-2. Repo ini di **GitHub** (push branch yang mau di-deploy).
-3. Semua API key yang sudah ada di `.env` lokal (7 key Gemini + Cloudflare). **Jangan pernah commit `.env`.**
+## What you need before you start
+1. A Google account with a **Google Cloud project** that has **billing enabled**. Cloud Run and Cloud Storage have free quotas, but the project still has to be linked to a billing account. **If the deploy screen asks you to enable billing and you can't, stop here** — use the local setup.
+2. This repo on **GitHub** (push the branch you want to deploy).
+3. All the API keys already in your local `.env` (7 Gemini keys + Cloudflare). **Never commit `.env`.**
 
-## Langkah
+## Steps
 
-### 1. Buat bucket Cloud Storage
+### 1. Create a Cloud Storage bucket
 - Cloud Console → **Cloud Storage** → **Buckets** → **Create**.
-- Nama unik global (misal `dongkrakusaha-data-<nama-lu>`), region **asia-southeast2 (Jakarta)** atau **asia-southeast1 (Singapura)**, sisanya biarkan default. Biarkan **private** (bukan public).
-- Catat namanya → ini nilai `GCS_BUCKET`.
+- A globally unique name (e.g. `dongkrakusaha-data-<your-name>`), region **asia-southeast2 (Jakarta)** or **asia-southeast1 (Singapore)**, leave the rest at the defaults. Keep it **private** (not public).
+- Note the name → this is the value of `GCS_BUCKET`.
 
-### 2. Deploy dari GitHub (tanpa AI di tengah)
-- Cloud Console → **Cloud Run** → **Create service** → pilih **"Continuously deploy from a repository (source or function)"** → **Set up with Cloud Build**.
-- Hubungkan GitHub, pilih repo ini dan branch-nya.
+### 2. Deploy from GitHub (no AI in between)
+- Cloud Console → **Cloud Run** → **Create service** → choose **"Continuously deploy from a repository (source or function)"** → **Set up with Cloud Build**.
+- Connect GitHub, pick this repo and its branch.
 - Build type: **Dockerfile** (path: `/Dockerfile`).
-- Region: sama dengan bucket.
-- Authentication: **Allow unauthenticated invocations** (aplikasi ini belum punya login; siapa pun yang tahu URL-nya bisa membuka — pertimbangkan ini).
+- Region: the same as the bucket.
+- Authentication: **Allow unauthenticated invocations** (this app has no login yet; anyone who knows the URL can open it — keep that in mind).
 
-### 3. Isi variabel lingkungan (bagian terpenting)
-Di layar yang sama, buka **Container(s), Volumes, Networking, Security** → tab **Variables & Secrets** → tambahkan **sepuluh** variabel ini. Nilainya persis seperti di `.env` lokal lu:
+### 3. Fill in the environment variables (the most important part)
+On the same screen, open **Container(s), Volumes, Networking, Security** → the **Variables & Secrets** tab → add these **ten** variables. Their values are exactly as in your local `.env`:
 
-| Nama | Isi |
+| Name | Value |
 |---|---|
-| `GCS_BUCKET` | nama bucket dari langkah 1 |
-| `GEMINI_API_KEY_ORCHESTRATOR` | dari `.env` |
-| `GEMINI_API_KEY_STRATEGY` | dari `.env` |
-| `GEMINI_API_KEY_KEYWORD` | dari `.env` |
-| `GEMINI_API_KEY_CONTENT` | dari `.env` |
-| `GEMINI_API_KEY_AUDIT` | dari `.env` |
-| `GEMINI_API_KEY_IMAGE` | dari `.env` |
-| `GEMINI_API_KEY_BITMAP` | dari `.env` |
-| `CLOUDFLARE_ACCOUNT_ID` | dari `.env` |
-| `CLOUDFLARE_API_TOKEN_BITMAP` | dari `.env` |
+| `GCS_BUCKET` | bucket name from step 1 |
+| `GEMINI_API_KEY_ORCHESTRATOR` | from `.env` |
+| `GEMINI_API_KEY_STRATEGY` | from `.env` |
+| `GEMINI_API_KEY_KEYWORD` | from `.env` |
+| `GEMINI_API_KEY_CONTENT` | from `.env` |
+| `GEMINI_API_KEY_AUDIT` | from `.env` |
+| `GEMINI_API_KEY_IMAGE` | from `.env` |
+| `GEMINI_API_KEY_BITMAP` | from `.env` |
+| `CLOUDFLARE_ACCOUNT_ID` | from `.env` |
+| `CLOUDFLARE_API_TOKEN_BITMAP` | from `.env` |
 
-`HUGGINGFACE_API_TOKEN_BITMAP` opsional (belum dipakai). **Jangan** tambahkan `GEMINI_API_KEY` tunggal — app ini tidak membacanya.
-Lebih aman lagi: simpan key sebagai **Secret Manager secret** dan referensikan sebagai variabel; hasilnya sama bagi app.
+`HUGGINGFACE_API_TOKEN_BITMAP` is optional (not used yet). **Do not** add a single `GEMINI_API_KEY` — this app does not read it.
+Even safer: store the keys as **Secret Manager secrets** and reference them as variables; the result is the same for the app.
 
-### 4. Izin bucket untuk service
-Cloud Run berjalan sebagai sebuah *service account* (ditampilkan di tab **Security**, biasanya `...-compute@developer.gserviceaccount.com`). Buka bucket → **Permissions** → **Grant access** → masukkan service account itu → role **Storage Object Admin**. Tanpa ini app hidup tapi tidak bisa menyimpan apa pun (lihat log: `Failed to persist`).
+### 4. Bucket permissions for the service
+Cloud Run runs as a *service account* (shown in the **Security** tab, usually `...-compute@developer.gserviceaccount.com`). Open the bucket → **Permissions** → **Grant access** → enter that service account → role **Storage Object Admin**. Without this the app runs but cannot save anything (look in the log for: `Failed to persist`).
 
-### 5. Sumber daya
-Tab **Container** → Memory **1 GiB** (pemrosesan gambar dengan `sharp`), CPU 1. Request timeout **300 s** (orchestrator bisa 1–2 menit untuk banyak agent).
+### 5. Resources
+**Container** tab → Memory **1 GiB** (image processing with `sharp`), CPU 1. Request timeout **300 s** (the orchestrator can take 1–2 minutes with many agents).
 
-### 6. Skala
-Tab **Container** → **Autoscaling**: **Minimum 0 atau 1**, **Maximum 1**. Maksimum 1 wajib. Minimum 1 menghindari "cold start" (menunggu ±10 detik saat pertama dibuka) tapi terus memakai kuota.
+### 6. Scaling
+**Container** tab → **Autoscaling**: **Minimum 0 or 1**, **Maximum 1**. A maximum of 1 is mandatory. A minimum of 1 avoids a "cold start" (about a 10-second wait when first opened) but keeps using quota.
 
-### 7. Create, lalu cek log
-Setelah build selesai (beberapa menit), buka **Logs**. Baris pertama yang harus ada:
+### 7. Create, then check the log
+After the build finishes (a few minutes), open **Logs**. The first lines that must be there:
 ```
-[Startup] storage=gcs bucket=<nama-bucket> node_env=production
-[Startup] keys: GEMINI_API_KEY_ORCHESTRATOR=set, ... (semua "set", tidak ada "MISSING")
+[Startup] storage=gcs bucket=<bucket-name> node_env=production
+[Startup] keys: GEMINI_API_KEY_ORCHESTRATOR=set, ... (all "set", no "MISSING")
 [Startup] cloudflare: set
 [Agent Contract] gcs mode: 6 contracts primed (repo rules + bucket logs).
 DongkrakUsaha AI Publisher Server running on http://0.0.0.0:8080
 ```
-Kalau ada `MISSING`, kembali ke langkah 3. Kalau `Failed to persist`, kembali ke langkah 4.
+If there is a `MISSING`, go back to step 3. If `Failed to persist`, go back to step 4.
 
-### 8. Uji dari browser
-Buka URL `https://....run.app`. Splash muncul → Data Bisnis → jalankan Orchestrator satu campaign → Visual Aset → render. Lalu buka lagi dari perangkat lain: campaign yang sama harus terlihat (bukti data tersimpan di bucket).
+### 8. Test from the browser
+Open the `https://....run.app` URL. The splash appears → Data Bisnis → run the Orchestrator for one campaign → Visual Aset → render. Then open it again from another device: the same campaign must be visible (proof that the data is stored in the bucket).
 
-### 9. Ekstensi Chrome
-Ekstensi sudah mengizinkan `https://*.run.app/*`. Unduh zip-nya dari tab Koneksi di URL cloud, pasang seperti biasa. Karena URL-nya https, unggah gambar saat publish **tidak** kena blokir mixed-content (berbeda dengan opsi WiFi).
+### 9. Chrome extension
+The extension already allows `https://*.run.app/*`. Download its zip from the Koneksi tab at the cloud URL and install it as usual. Because the URL is https, uploading images during publish is **not** blocked as mixed content (unlike the WiFi option).
 
-## Yang berubah dibanding lokal
-- Catatan pengembangan-diri agent (bagian `## Self-Improvement Log` di `ai-agents/*.md`) disimpan di bucket, bukan di file repo. **Aturan** agent tetap dari repo: mengedit `ai-agents/*.md` = harus deploy ulang agar terbaca. Saat startup, aturan terbaru dari repo digabung dengan catatan lama dari bucket.
-- Setiap redeploy membangun ulang image; data tidak hilang karena ada di bucket.
+## What changes compared with local
+- The agents' self-improvement notes (the `## Self-Improvement Log` section in `ai-agents/*.md`) are stored in the bucket, not in the repo files. The agents' **rules** still come from the repo: editing `ai-agents/*.md` = you must redeploy for it to be read. At startup, the latest rules from the repo are merged with the older notes from the bucket.
+- Every redeploy rebuilds the image; data is not lost because it lives in the bucket.
 
-## Kalau gagal
-Kembali ke cara lokal: `git checkout master` di laptop, `npm run dev`. Tidak ada yang perlu di-undo — data lokal (`data/`, `.env`, foto) tidak pernah disentuh eksperimen ini.
+## If it fails
+Go back to the local setup: `git checkout master` on the laptop, `npm run dev`. Nothing needs to be undone — local data (`data/`, `.env`, photos) is never touched by this experiment.
 
-## Di AI Studio (Starter Tier): data permanen lewat Firestore (2026-09-17)
-Fakta dari dokumentasi Google (dicek 2026-09-17): project **Starter Tier** yang dibuat AI Studio hanya menyediakan Cloud Run, Firebase Authentication, **Firestore**, Cloud SQL, dan Maps demo key. **Cloud Storage tidak ada, dan role IAM tidak bisa diubah** ("strictly managed by Google"). Percobaan bucket pertama (`storage.buckets.create` ditolak untuk `…-compute@developer.gserviceaccount.com`) adalah bukti langsungnya. Upgrade ke project standar = pasang billing (kartu). Jadi di AI Studio, penyimpanan permanen = **Firestore** (kuota Starter Tier: 1 GiB, 40.000 tulis/hari, 50.000 baca/hari -- lebih dari cukup).
+## On AI Studio (Starter Tier): permanent data through Firestore (2026-09-17)
+Facts from Google's documentation (checked 2026-09-17): a **Starter Tier** project created by AI Studio only provides Cloud Run, Firebase Authentication, **Firestore**, Cloud SQL, and a Maps demo key. **There is no Cloud Storage, and IAM roles cannot be changed** ("strictly managed by Google"). The first bucket attempt (`storage.buckets.create` denied for `…-compute@developer.gserviceaccount.com`) is the direct proof. Upgrading to a standard project = adding billing (a card). So on AI Studio, permanent storage = **Firestore** (Starter Tier quota: 1 GiB, 40,000 writes/day, 50,000 reads/day -- more than enough).
 
-Temuan tambahan (2026-09-17, dari status line yang dikirim AI Studio): container-nya berjalan di project sandbox milik Google (`ais-asia-southeast1-…`), sedangkan Firestore disediakan AI Studio di project **milik lu** (`civic-ally-z9v0l`) sebagai database **bernama** (bukan `(default)`), dicatat AI Studio di file `firebase-applet-config.json` di copy-nya. Karena itu project dan database harus disebut eksplisit; app membacanya dari env dulu, lalu dari file itu kalau ada.
+Additional finding (2026-09-17, from the status line sent by AI Studio): its container runs in a Google-owned sandbox project (`ais-asia-southeast1-…`), while AI Studio provisions Firestore in **your** project (`civic-ally-z9v0l`) as a **named** database (not `(default)`), which AI Studio records in the `firebase-applet-config.json` file in its copy. That is why the project and database must be named explicitly; the app reads them from env first, then from that file if it exists.
 
-Prosedur operator (urutannya penting):
-1. **Ambil versi terbaru repo dari GitHub dulu** (`rasyagantar-lab/dongkrak-usaha-project`, branch `experiment/cloud-run`). Copy AI Studio sering tertinggal dan ia mengedit filenya sendiri; tes di kode lama tidak berarti. Import ini juga menimpa edit-editnya.
-2. Set `STORAGE_BACKEND=firestore` di env AI Studio DAN hapus `GCS_BUCKET` dari env (bukan dari file). Pelajaran 2026-09-17: AI Studio melaporkan "GCS_BUCKET sudah dihapus" padahal yang dihapus cuma di file; env-nya masih ada dan mode gcs menang lagi setelah kode diambil dari GitHub. `STORAGE_BACKEND` memaksa modenya, apa pun sisa env yang ada.
-3. Set env: `FIRESTORE_PROJECT=<project id tempat Firestore disediakan>` dan `FIRESTORE_DATABASE=<database id>` -- nilainya dari laporan provisioning AI Studio / file `firebase-applet-config.json`. Restart.
-4. Baca **Koneksi -> Cadangan Data** (atau `GET /api/storage/status`):
-   - Hijau *"Firestore <project> / <database> · koleksi du_storage tersambung"* -> selesai. Pulihkan cadangan terakhir, unggah ulang foto dasar.
-   - *"API Firestore belum diaktifkan / database belum disediakan"* -> minta agent AI Studio menjalankan penyediaan Firestore (`set_up_firebase`) **tanpa mengubah file**, lalu periksa ulang.
-   - Hijau dengan `via admin` = service account punya IAM; `via rest-anonymous` = jalur client Firebase (normal di AI Studio); `via rest-unauthenticated` = jalan, tapi Security Rules-nya terbuka untuk siapa pun yang tahu project id -- minta AI Studio mengetatkan rules ke `request.auth != null` untuk koleksi `du_storage` dan `du_storage_chunks` dan mengaktifkan provider **Anonymous** (Authentication -> Sign-in method); setelah itu app otomatis pindah ke `rest-anonymous`.
-   - Merah *"Semua jalur ditolak …"* -> (a) service account sandbox tidak punya IAM (normal di Starter Tier; boleh coba beri role Cloud Datastore User ke `ais-sandbox@…` di IAM project lu, kalau console mengizinkan), dan (b) rules menolak client. Perbaiki (b): Firebase Console -> Firestore -> Rules izinkan dua koleksi itu untuk `request.auth != null`, aktifkan Anonymous, periksa ulang.
-   - API key Firebase dibaca dari `firebase-applet-config.json` buatan AI Studio (atau env `FIREBASE_API_KEY`). Kalau file itu hilang setelah import dari GitHub, set env-nya.
-   - Kredensial / project id -> hanya terjadi di laptop.
-5. Server tidak pernah menunggu backend yang mati: pembacaan awal dibatasi 20 detik lalu jalan dengan data default, jadi kegagalan penyimpanan selalu terlihat sebagai baris merah, bukan container yang tidak hidup.
+Operator procedure (the order matters):
+1. **Pull the latest version of the repo from GitHub first** (`rasyagantar-lab/dongkrak-usaha-project`, branch `experiment/cloud-run`). The AI Studio copy often lags behind and it edits its own files; testing old code means nothing. This import also overwrites its edits.
+2. Set `STORAGE_BACKEND=firestore` in the AI Studio env AND remove `GCS_BUCKET` from the env (not from the file). Lesson from 2026-09-17: AI Studio reported "GCS_BUCKET has been removed" when only the file copy was removed; the env entry was still there and gcs mode won again after the code was pulled from GitHub. `STORAGE_BACKEND` forces the mode, whatever env leftovers exist.
+3. Set env: `FIRESTORE_PROJECT=<id of the project where Firestore is provisioned>` and `FIRESTORE_DATABASE=<database id>` -- the values come from AI Studio's provisioning report / the `firebase-applet-config.json` file. Restart.
+4. Read **Koneksi -> Cadangan Data** (Connection -> Data Backup), or `GET /api/storage/status`:
+   - Green *"Firestore <project> / <database> · koleksi du_storage tersambung"* (du_storage collection connected) -> done. Restore the latest backup, re-upload the base photos.
+   - *"API Firestore belum diaktifkan / database belum disediakan"* (Firestore API not enabled / database not provisioned) -> ask the AI Studio agent to run Firestore provisioning (`set_up_firebase`) **without changing any files**, then check again.
+   - Green with `via admin` = the service account has IAM; `via rest-anonymous` = the Firebase client route (normal on AI Studio); `via rest-unauthenticated` = it works, but its Security Rules are open to anyone who knows the project id -- ask AI Studio to tighten the rules to `request.auth != null` for the `du_storage` and `du_storage_chunks` collections and to enable the **Anonymous** provider (Authentication -> Sign-in method); after that the app switches to `rest-anonymous` automatically.
+   - Red *"Semua jalur ditolak …"* (all routes rejected) -> (a) the sandbox service account has no IAM (normal on Starter Tier; you may try granting the Cloud Datastore User role to `ais-sandbox@…` in your project's IAM, if the console allows it), and (b) the rules reject the client. Fix (b): Firebase Console -> Firestore -> Rules allow those two collections for `request.auth != null`, enable Anonymous, check again.
+   - The Firebase API key is read from the `firebase-applet-config.json` that AI Studio created (or the `FIREBASE_API_KEY` env). If that file disappears after an import from GitHub, set the env.
+   - Credentials / project id -> only happens on the laptop.
+5. The server never waits on a dead backend: the initial read is capped at 20 seconds and then it carries on with default data, so a storage failure always shows up as a red line, not as a container that won't start.
 
-Apa yang disimpan di Firestore: koleksi `du_storage` (satu dokumen per objek: campaigns.json, publish-history.json, tiap foto dasar, tiap gambar hasil, tiap log agent) dan `du_storage_chunks` untuk objek > 900 KB (dokumen Firestore maksimal 1 MiB). Aturan agent tetap dari repo -- mengeditnya butuh deploy ulang.
+What is stored in Firestore: the `du_storage` collection (one document per object: campaigns.json, publish-history.json, each base photo, each generated image, each agent log) and `du_storage_chunks` for objects > 900 KB (a Firestore document is at most 1 MiB). The agents' rules still come from the repo -- editing them requires a redeploy.
 
-Project standar (dengan billing) tetap bisa memakai bucket: set `GCS_BUCKET`, app membuat bucket-nya sendiri saat boot; kalau service account tidak boleh membuat bucket, beri role Storage Admin atau buat bucket manual + Storage Object Admin.
+A standard project (with billing) can still use a bucket: set `GCS_BUCKET` and the app creates the bucket itself at boot; if the service account is not allowed to create buckets, grant it the Storage Admin role or create the bucket manually + Storage Object Admin.
 
-## Cadangan Data tetap dipakai (2026-09-16, diperbarui 2026-09-17)
-Penyimpanan permanen di AI Studio sudah jalan lewat Firestore (hijau 2026-09-17). Cadangan tetap berguna: memindahkan data laptop -> hosting, dan jaring pengaman kalau rules/kuota Firestore berubah. Pakai tab **Koneksi -> Cadangan Data**: unduh file JSON (semua campaign + riwayat) sebelum menutup sesi, dan pulihkan lewat "Pulihkan dari file" setelah deploy/restart. File yang sama juga dipakai untuk memindahkan data dari laptop ke hosting.
+## Data Backup is still used (2026-09-16, updated 2026-09-17)
+Permanent storage on AI Studio already works through Firestore (green on 2026-09-17). Backups are still useful: moving data from laptop -> hosting, and as a safety net if the Firestore rules/quota change. Use the **Koneksi -> Cadangan Data** tab: download the JSON file (all campaigns + history) before closing a session, and restore it with "Pulihkan dari file" (Restore from file) after a deploy/restart. The same file is also used to move data from the laptop to hosting.

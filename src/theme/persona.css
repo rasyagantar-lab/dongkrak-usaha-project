@@ -1,14 +1,14 @@
 /*
-  Tema "Persona" -- opsional, dipilih di tab Koneksi, hidup di bawah [data-theme="persona"].
-  Kontrak desainnya: THEME_PERSONA.md (token, tipografi, bentuk, bahasa gerak). Tema standar
-  tidak disentuh: setiap aturan di file ini diawali selector data-theme, dan kelas kait
-  (du-card, du-btn, du-label, du-nav-item, du-cutout, du-dark) tidak punya gaya di tema standar.
+  "Persona" theme -- optional, chosen in the Koneksi tab, lives under [data-theme="persona"].
+  Its design contract: THEME_PERSONA.md (tokens, typography, shapes, motion language). The standard
+  theme is untouched: every rule in this file starts with the data-theme selector, and the hook classes
+  (du-card, du-btn, du-label, du-nav-item, du-cutout, du-dark) carry no styles in the standard theme.
 
-  Lapisan 1 -- token Tailwind v4. Utilitas seperti bg-slate-200 dikompilasi ke
-  var(--color-slate-200), jadi mendefinisikan ulang variabel di sini mengganti seluruh
-  aplikasi sekaligus. Komponen terang (kartu putih, teks gelap) dibalik menjadi hitam/putih;
-  komponen yang memang gelap memakai kelas du-dark yang mengembalikan skala slate aslinya.
-  Lapisan 2 -- bentuk & gerak pada kelas kait dan permukaan kunci.
+  Layer 1 -- Tailwind v4 tokens. Utilities such as bg-slate-200 compile to
+  var(--color-slate-200), so redefining the variables here changes the whole
+  app at once. Light components (white cards, dark text) are inverted to black/white;
+  components that are dark by design use the du-dark class, which restores the original slate scale.
+  Layer 2 -- shape & motion on the hook classes and key surfaces.
 */
 
 @font-face {
@@ -21,8 +21,8 @@
 
 :root[data-theme="persona"] {
   --p5-red: #E0121B;
-  --p5-red-soft: #FF6B70;   /* teks/garis merah di atas hitam (kontras 5:1); bukan warna baru */
-  --p5-red-deep: #1A0507;   /* latar chip merah gelap */
+  --p5-red-soft: #FF6B70;   /* red text/lines on black (5:1 contrast); not a new colour */
+  --p5-red-deep: #1A0507;   /* dark red chip background */
   --p5-black: #0B0B0B;
   --p5-black-2: #161616;
   --p5-ink: #000000;
@@ -36,7 +36,7 @@
 
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
 
-  /* Komponen terang dibalik: putih -> hitam, teks gelap -> putih. */
+  /* Light components inverted: white -> black, dark text -> white. */
   --color-white: var(--p5-black);
   --color-slate-50: var(--p5-black-2);
   --color-slate-100: var(--p5-black-2);
@@ -50,7 +50,7 @@
   --color-slate-900: var(--p5-white);
   --color-slate-950: var(--p5-white);
 
-  /* Aksi utama (biru/sky) -> merah. Chip terang -> merah gelap dengan teks merah lembut. */
+  /* Primary actions (blue/sky) -> red. Light chips -> dark red with soft red text. */
   --color-blue-50: var(--p5-red-deep);   --color-sky-50: var(--p5-red-deep);
   --color-blue-100: var(--p5-red-deep);  --color-sky-100: var(--p5-red-deep);
   --color-blue-200: #7A0B11;             --color-sky-200: var(--p5-red-soft);
@@ -63,7 +63,7 @@
   --color-blue-900: var(--p5-red-soft);  --color-sky-900: var(--p5-red-soft);
   --color-blue-950: var(--p5-red-soft);  --color-sky-950: var(--p5-red-soft);
 
-  /* Sukses tanpa hijau: putih-di-hitam. Peringatan & gagal: merah. */
+  /* Success without green: white-on-black. Warning & failure: red. */
   --color-emerald-50: var(--p5-black-2); --color-emerald-100: var(--p5-black-2);
   --color-emerald-200: var(--p5-white);  --color-emerald-300: var(--p5-white);
   --color-emerald-400: var(--p5-white);  --color-emerald-500: var(--p5-white);
@@ -80,11 +80,11 @@
   --color-rose-600: var(--p5-red);       --color-rose-700: var(--p5-white);
   --color-rose-800: var(--p5-white);     --color-rose-900: var(--p5-white);
 
-  /* Tidak ada sudut bulat di dunia ini (kecuali bentuk yang memang bulat: spinner, avatar). */
+  /* No rounded corners in this world (except shapes that are round by nature: spinner, avatar). */
   --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0;
   --radius-xl: 0; --radius-2xl: 0; --radius-3xl: 0; --radius-4xl: 0;
 
-  /* Bayangan keras merah, tanpa blur. */
+  /* Hard red shadow, no blur. */
   --shadow-2xs: 2px 2px 0 var(--p5-red);
   --shadow-xs: 3px 3px 0 var(--p5-red);
   --shadow-sm: 3px 3px 0 var(--p5-red);
@@ -96,8 +96,8 @@
   scrollbar-color: var(--p5-red) var(--p5-black);
 }
 
-/* Komponen yang memang gelap (kanvas, inspector, panel gelap): skala slate asli kembali,
-   hanya aksi/status yang tetap dipetakan ke merah/putih. */
+/* Components that are dark by design (canvas, inspector, dark panels): the original slate scale returns,
+   only actions/statuses stay mapped to red/white. */
 :root[data-theme="persona"] .du-dark,
 :root[data-theme="persona"] .du-canvas {
   --color-white: #FFFFFF;
@@ -114,7 +114,7 @@
   --color-slate-950: var(--p5-black);
 }
 
-/* ---- permukaan dasar & permukaan browser ---- */
+/* ---- base surfaces & browser surfaces ---- */
 :root[data-theme="persona"] body {
   background-color: var(--p5-black);
   background-image: var(--p5-halftone);
@@ -139,7 +139,7 @@
 :root[data-theme="persona"] ::-webkit-scrollbar-track { background: var(--p5-black); }
 :root[data-theme="persona"] ::-webkit-scrollbar-thumb { background: var(--p5-red); border: 2px solid var(--p5-black); }
 
-/* Tipografi display: judul & label kapital Anton. */
+/* Display typography: headings & labels in Anton capitals. */
 :root[data-theme="persona"] h1, :root[data-theme="persona"] h2, :root[data-theme="persona"] h3,
 :root[data-theme="persona"] .du-label, :root[data-theme="persona"] .du-btn, :root[data-theme="persona"] .du-nav-item {
   font-family: var(--font-display);
@@ -149,16 +149,16 @@
 }
 :root[data-theme="persona"] .du-label { letter-spacing: 0.08em; }
 
-/* ---- kelas kait (tanpa gaya di tema standar) ---- */
+/* ---- hook classes (no styles in the standard theme) ---- */
 
-/* Kartu: potongan kertas hitam bergaris putih dengan satu sudut sobek. */
+/* Card: a cut-out of black paper with a white outline and one torn corner. */
 :root[data-theme="persona"] .du-card {
   border: var(--p5-line) solid var(--p5-white) !important;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 12px, 100% 100%, 14px 100%, 0 calc(100% - 10px));
   box-shadow: none;
 }
 
-/* Tombol: blok miring, huruf display, bayangan keras; hover = blok putih menyapu dari kiri. */
+/* Button: slanted block, display lettering, hard shadow; hover = a white block sweeps in from the left. */
 :root[data-theme="persona"] .du-btn {
   position: relative;
   overflow: hidden;
@@ -182,7 +182,7 @@
 :root[data-theme="persona"] .du-btn:active:not(:disabled) { animation: du-p5-stamp 160ms var(--p5-ease); }
 :root[data-theme="persona"] .du-btn:disabled { box-shadow: none; transform: none; }
 
-/* Badge/tag: blok putih miring, teks hitam; varian merah. */
+/* Badge/tag: slanted white block, black text; red variant. */
 :root[data-theme="persona"] .du-badge {
   transform: skewX(var(--p5-skew));
   font-family: var(--font-display);
@@ -194,7 +194,7 @@
 }
 :root[data-theme="persona"] .du-badge-red { background: var(--p5-red) !important; color: var(--p5-white) !important; }
 
-/* Nav bawah = menu P5: item aktif blok merah miring beranomor besar. */
+/* Bottom nav = P5 menu: active item is a slanted red block with a large number. */
 :root[data-theme="persona"] .du-nav-item {
   position: relative;
   border-radius: 0 !important;
@@ -215,7 +215,7 @@
   -webkit-text-stroke: 1px var(--p5-ink);
 }
 
-/* Potongan fanzine: tiap huruf diputar/diskala deterministik oleh CutoutText. */
+/* Fanzine cut-outs: each letter is rotated/scaled deterministically by CutoutText. */
 :root[data-theme="persona"] .du-cutout { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
 :root[data-theme="persona"] .du-cutout > span {
   display: inline-block;
@@ -225,7 +225,7 @@
 }
 :root[data-theme="persona"] .du-cutout > span.du-sp { width: 0.35em; }
 
-/* ---- gerak ---- */
+/* ---- motion ---- */
 @keyframes du-p5-slide {
   from { opacity: 0; transform: translateX(40px) skewX(-8deg); }
   to   { opacity: 1; transform: translateX(0) skewX(0); }
@@ -238,7 +238,7 @@
   from { opacity: 0; transform: translateY(-12px) rotate(-2deg); }
   to   { opacity: 1; transform: translateY(0) rotate(0); }
 }
-/* Ganti tab: panel meluncur miring masuk (mengganti settle-in tema standar). */
+/* Tab switch: the panel slides in at a slant (replaces the standard theme's settle-in). */
 :root[data-theme="persona"] .animate-du-panel-in { animation: du-p5-slide 260ms var(--p5-ease) both; }
 :root[data-theme="persona"] .du-card { animation: du-p5-drop 220ms var(--p5-ease) both; }
 :root[data-theme="persona"] .du-card:nth-child(2) { animation-delay: 40ms; }
@@ -252,7 +252,7 @@
   :root[data-theme="persona"] .du-btn::before, :root[data-theme="persona"] .du-nav-item { transition: none; }
 }
 
-/* ---- pemandu (Tahap 2): portrait dalam medali cipratan tinta + kotak dialog sobek ---- */
+/* ---- guide (Stage 2): portrait in an ink-splash medallion + torn dialogue box ---- */
 :root[data-theme="persona"] .du-guide-box {
   background: var(--p5-black);
   border: var(--p5-line) solid var(--p5-white);
@@ -311,14 +311,14 @@
   :root[data-theme="persona"] .du-guide-portrait { transition: none; }
 }
 
-/* Pemandu berdiri di kanan bawah; supaya tidak menutupi kontrol kanvas, di tema ini
-   kontrol zoom/layar penuh dicerminkan ke kiri bawah dan pil progres ke kanan bawah. */
+/* The guide stands at the bottom right; so it does not cover the canvas controls, in this theme
+   the zoom/fullscreen controls are mirrored to the bottom left and the progress pill to the bottom right. */
 @media (min-width: 1024px) {
   :root[data-theme="persona"] .du-canvas-controls { right: auto; left: 1rem; }
   :root[data-theme="persona"] .du-canvas-progress { left: auto; right: 1rem; max-width: 40%; }
 }
 
-/* ---- warna keempat tidak ada: skala lain dipetakan ke merah/putih/hitam ---- */
+/* ---- there is no fourth colour: other scales are mapped to red/white/black ---- */
 :root[data-theme="persona"] {
   --color-violet-50: var(--p5-red-deep);  --color-violet-100: var(--p5-red-deep); --color-violet-200: #7A0B11; --color-violet-300: #7A0B11;
   --color-violet-400: var(--p5-red);      --color-violet-500: var(--p5-red);      --color-violet-600: var(--p5-red);
@@ -348,12 +348,12 @@
   --color-gray-400: var(--p5-grey);       --color-gray-500: var(--p5-grey);       --color-gray-600: var(--p5-white);
   --color-gray-700: var(--p5-white);      --color-gray-800: var(--p5-white);      --color-gray-900: var(--p5-white);
 
-  /* Kanvas orchestrator: sabetan merah bersudut patah, partikel putih, panel hitam. */
+  /* Orchestrator canvas: red slashes with broken angles, white particles, black panels. */
   --du-edge-idle: #3A3A3A; --du-edge-done: var(--p5-white); --du-edge-active: var(--p5-red); --du-edge-loop: var(--p5-yellow);
   --du-particle: var(--p5-white); --du-canvas-panel: var(--p5-black);
 }
 
-/* ---- kanvas orchestrator (Tahap 3a): garis sabetan, kartu node potongan ---- */
+/* ---- orchestrator canvas (Stage 3a): slash edges, cut-out node cards ---- */
 :root[data-theme="persona"] .du-canvas { background-image: var(--p5-halftone); }
 :root[data-theme="persona"] .du-canvas .du-canvas-grid { opacity: 0; }
 :root[data-theme="persona"] .du-edge { stroke-linejoin: miter; stroke-linecap: square; stroke-width: 3px; }
@@ -380,13 +380,13 @@
 :root[data-theme="persona"] .du-node[data-status="running"] .du-node-status { background: var(--p5-red); color: var(--p5-white) !important; }
 :root[data-theme="persona"] .du-node[data-status="idle"] .du-node-status, :root[data-theme="persona"] .du-node[data-status="skipped"] .du-node-status { background: #555; color: var(--p5-white) !important; }
 :root[data-theme="persona"] .du-node[data-status="failed"] .du-node-status { background: var(--p5-black); color: var(--p5-white) !important; }
-/* Ikon node: blok hitam bergaris putih, bukan chip pastel. */
+/* Node icon: black block with a white outline, not a pastel chip. */
 :root[data-theme="persona"] .du-node > div > span:first-child { background: var(--p5-black) !important; border: 2px solid var(--p5-white); color: var(--p5-white) !important; border-radius: 0 !important; }
 
-/* ======================= Tahap 3b: struktur ======================= */
+/* ======================= Stage 3b: structure ======================= */
 
-/* Rail kiri = menu COMMAND: kata potongan bertumpuk, tiap kata sedikit diputar,
-   item aktif di blok merah miring yang menyabet ke area konten. */
+/* Left rail = COMMAND menu: stacked cut-out words, each word slightly rotated,
+   the active item on a slanted red block that slashes into the content area. */
 :root[data-theme="persona"] .du-rail {
   background: var(--p5-black);
   background-image: var(--p5-halftone);
@@ -425,7 +425,7 @@
   :root[data-theme="persona"] body { --du-bottom-nav: 0px; }
 }
 
-/* Judul layar: satu kata raksasa potongan di kiri atas, pita merah diagonal di belakang. */
+/* Screen title: one giant cut-out word at the top left, a diagonal red ribbon behind it. */
 :root[data-theme="persona"] .du-screen-title { min-height: 84px; }
 :root[data-theme="persona"] .du-screen-band {
   position: absolute; left: -2rem; top: 14px; width: min(520px, 70%); height: 46px; z-index: 0;
@@ -443,8 +443,8 @@
 :root[data-theme="persona"] .du-screen-sub { margin-top: 6px; font-size: 13px; color: var(--p5-grey); }
 :root[data-theme="persona"] .du-screen-title { animation: du-p5-slide 260ms var(--p5-ease) both; }
 
-/* Panel: satu panel besar per kelompok. Kartu di dalam kartu kehilangan bingkainya dan
-   menjadi bagian bergaris pemisah; panel terluar miring ringan, isinya tetap tegak. */
+/* Panel: one large panel per group. Cards inside cards lose their frame and
+   become sections with divider lines; the outermost panel is slightly tilted, its content stays upright. */
 :root[data-theme="persona"] .du-card .du-card {
   border: 0 !important; clip-path: none; animation: none;
   border-top: 2px solid #333 !important;
@@ -464,7 +464,7 @@
   }
 }
 
-/* Judul bagian di dalam panel: strip merah kecil di depan, gaya header daftar skill. */
+/* Section title inside a panel: a small red strip in front, in the style of a skill-list header. */
 :root[data-theme="persona"] .du-card h3, :root[data-theme="persona"] .du-card h2 {
   display: flex; align-items: center; gap: 0.5rem; font-size: 18px;
 }
@@ -472,8 +472,8 @@
   content: ''; width: 10px; height: 18px; background: var(--p5-red); transform: skewX(var(--p5-skew)); flex: none;
 }
 
-/* Tabel & daftar: lajur LOAD -- baris bergantian abu/hitam, tepi kanan terpotong miring,
-   baris disorot putih. */
+/* Tables & lists: LOAD lanes -- rows alternate grey/black, right edge cut at a slant,
+   highlighted row in white. */
 :root[data-theme="persona"] table { border-collapse: separate; border-spacing: 0 4px; }
 :root[data-theme="persona"] thead th {
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400;
@@ -482,14 +482,14 @@
 :root[data-theme="persona"] tbody tr { background: var(--p5-black-2); }
 :root[data-theme="persona"] tbody tr:nth-child(even) { background: #202020; }
 :root[data-theme="persona"] tbody tr > td:first-child { font-family: var(--font-display); letter-spacing: 0.04em; }
-/* Penanda baris: strip merah miring kecil (perangkat yang sama dengan judul bagian), bukan garis tepi. */
+/* Row marker: a small slanted red strip (the same device as the section title), not a border line. */
 :root[data-theme="persona"] tbody tr > td:first-child::before { content: ''; display: inline-block; width: 8px; height: 14px; margin-right: 8px; vertical-align: -2px; background: var(--p5-red); transform: skewX(var(--p5-skew)); }
 :root[data-theme="persona"] tbody tr:hover > td:first-child::before { background: var(--p5-black); }
 :root[data-theme="persona"] tbody tr > td:last-child { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
 :root[data-theme="persona"] tbody tr:hover { background: var(--p5-white); color: var(--p5-black); }
 :root[data-theme="persona"] tbody tr:hover td { color: var(--p5-black) !important; }
 
-/* Strip tab sekunder (pemilih mode Publish): tag hitam sobek berjajar, aktif putih. */
+/* Secondary tab strip (Publish mode picker): a row of torn black tags, active one white. */
 :root[data-theme="persona"] .du-tabs { background: transparent !important; border: 0 !important; padding: 0 !important; gap: 6px; width: auto !important; max-width: 100%; flex-wrap: wrap; }
 :root[data-theme="persona"] .du-tab {
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 400;
@@ -501,7 +501,7 @@
 :root[data-theme="persona"] .du-tab > * { transform: skewX(calc(-1 * var(--p5-skew))); }
 :root[data-theme="persona"] .du-tab[data-active="true"] { background: var(--p5-white) !important; color: var(--p5-black) !important; }
 
-/* Banner hasil: pita merah diagonal, angka raksasa kuning, strip label. Sekali. */
+/* Result banner: diagonal red ribbon, giant yellow number, label strip. Once. */
 :root[data-theme="persona"] .du-result-band {
   position: absolute; left: -10%; top: 30%; width: 120%; height: 120px;
   background: var(--p5-red); transform: rotate(-8deg); transform-origin: left;

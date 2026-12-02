@@ -6,7 +6,7 @@ import { useTheme } from '../theme/useTheme';
 
 /*
   The corner guide for the Persona theme: a portrait and a P5-style dialogue box
-  (THEME_PERSONA.md "Pemandu"). It listens to pointerover on the whole document and
+  (THEME_PERSONA.md "Guide (Stage 2)"). It listens to pointerover on the whole document and
   looks up the nearest [data-guide] or canvas [data-node] in the registry; the
   portrait swaps to "talk", the text is typed in, and after a few seconds of silence
   she returns to idle. Desktop only (>= lg) and only under the Persona theme -- in the
